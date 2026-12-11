@@ -110,7 +110,7 @@ cp -a ~/pretext/fonts _static/pretext/
 # this changes the background color to darker one
 cat _static/pretext/css/dist/theme-default-modern.css | sed 's/23241f/121212/' > _static/pretext/css/theme.css
 #cp _static/pretext/css/dist/theme-default-modern.css.map _static/pretext/css/
-cp -a ~/pretext/js_lib _static/pretext/js/lib
+#cp -a ~/pretext/js_lib _static/pretext/js/lib
 
 
 echo

@@ -30,10 +30,13 @@ while($line = <STDIN>)
 	# new style buttons
 	if ($line =~ m/<\/header>.*ptx-navbar/) {
 		print "<div class=\"custom-format-links\">\n";
+		print "<div class=\"custom-format-links-pdf\">\n";
   		print "<a class=\"custom-format-btn\" href=\"../realanal.pdf\" target=\"_blank\" rel=\"noopener\" title=\"PDF Volume I\">PDF(I)</a>\n";
   		print "<a class=\"custom-format-btn\" href=\"../realanal2.pdf\" target=\"_blank\" rel=\"noopener\" title=\"PDF Volume II\">PDF(II)</a>\n";
+		print "</div><div class=\"custom-format-links-paper\">\n";
   		print "<a class=\"custom-format-btn\" href=\"https://www.amazon.com/dp/B0C9S99TKF\" target=\"_blank\" rel=\"noopener\" title=\"Paperback Volume I\">Book(I)</a>\n";
   		print "<a class=\"custom-format-btn\" href=\"https://www.amazon.com/dp/B0C9S7P6M8\" target=\"_blank\" rel=\"noopener\" title=\"Paperback Volume II\">Book(II)</a>\n";
+		print "</div>\n";
 		print "</div>\n";
 		$didaddbuttons ++;
 	}
