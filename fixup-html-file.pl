@@ -27,25 +27,36 @@ while($line = <STDIN>)
 		}
 	 	exit 0;
 	}
-	if ($line =~ m/<a class="index-button.*title="Index"/) {
-		# Add extra buttons
-		$extra = "<a class=\"index-button button\" href=\"..\" title=\"Home\" alt=\"Book Home\"><span class=\"name\">Home</span></a>\n";
-
-		$extra .= "<a class=\"index-button button\" href=\"../realanal.pdf\" title=\"PDF\"><span class=\"name\">PDF(I)</span></a>\n";
-
-		$extra .= "<a class=\"index-button button\" href=\"../realanal2.pdf\" title=\"PDF\"><span class=\"name\">PDF(II)</span></a>\n";
-
-		##FIXME: add paperback buttons
-		$extra .= "<a class=\"index-button button\" href=\"https://www.amazon.com/dp/B0C9S99TKF\" title=\"Paperback\" alt=\"Buy Paperback\"><span class=\"name\">Book(I)</span></a>\n";
-
-		$extra .= "<a class=\"index-button button\" href=\"https://www.amazon.com/dp/B0C9S7P6M8\" title=\"Paperback\" alt=\"Buy Paperback\"><span class=\"name\">Book(II)</span></a>\n";
-
-		if (not ($line =~ s/<div class="searchbox"/$extra<div class="searchbox"/)) {
-			print STDERR "ERROR: Can't add extra buttons!";
-			exit 1;
-		}
+	# new style buttons
+	if ($line =~ m/<\/header>.*ptx-navbar/) {
+		print "<div class=\"custom-format-links\">\n";
+  		print "<a class=\"custom-format-btn\" href=\"../realanal.pdf\" target=\"_blank\" rel=\"noopener\" title=\"PDF Volume I\">PDF(I)</a>\n";
+  		print "<a class=\"custom-format-btn\" href=\"../realanal2.pdf\" target=\"_blank\" rel=\"noopener\" title=\"PDF Volume II\">PDF(II)</a>\n";
+  		print "<a class=\"custom-format-btn\" href=\"https://www.amazon.com/dp/B0C9S99TKF\" target=\"_blank\" rel=\"noopener\" title=\"Paperback Volume I\">Book(I)</a>\n";
+  		print "<a class=\"custom-format-btn\" href=\"https://www.amazon.com/dp/B0C9S7P6M8\" target=\"_blank\" rel=\"noopener\" title=\"Paperback Volume II\">Book(II)</a>\n";
+		print "</div>\n";
 		$didaddbuttons ++;
 	}
+	# old style buttons
+	#if ($line =~ m/<a class="index-button.*title="Index"/) {
+	#	# Add extra buttons
+	#	$extra = "<a class=\"index-button button\" href=\"..\" title=\"Home\" alt=\"Book Home\"><span class=\"name\">Home</span></a>\n";
+	#
+	#	$extra .= "<a class=\"index-button button\" href=\"../realanal.pdf\" title=\"PDF\"><span class=\"name\">PDF(I)</span></a>\n";
+	#
+	#	$extra .= "<a class=\"index-button button\" href=\"../realanal2.pdf\" title=\"PDF\"><span class=\"name\">PDF(II)</span></a>\n";
+	#
+	#	##FIXME: add paperback buttons
+	#	$extra .= "<a class=\"index-button button\" href=\"https://www.amazon.com/dp/B0C9S99TKF\" title=\"Paperback\" alt=\"Buy Paperback\"><span class=\"name\">Book(I)</span></a>\n";
+	#
+	#	$extra .= "<a class=\"index-button button\" href=\"https://www.amazon.com/dp/B0C9S7P6M8\" title=\"Paperback\" alt=\"Buy Paperback\"><span class=\"name\">Book(II)</span></a>\n";
+	#
+	#	if (not ($line =~ s/<div class="ptx-search-box"/$extra<div class="searchbox"/)) {
+	#		print STDERR "ERROR: Can't add extra buttons!";
+	#		exit 1;
+	#	}
+	#	$didaddbuttons ++;
+	#}
 	if ($line =~ m/<\/script><script.*mathjax\@4\/tex-mml-chtml/) {
 		#avoid inline math wrapping, it does awful things
 		print "window.MathJax = window.MathJax || {};\n";

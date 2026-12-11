@@ -656,6 +656,7 @@ sub read_paragraph {
 	#Do simple substitutions, (these are incomplete, just the ones I actually used at some point)
 	$para =~ s/\\"\{o\}/ö/g;
 	$para =~ s/\\"o/ö/g;
+	$para =~ s/\\\^\{o\}/ô/g;
 	$para =~ s/\\\^o/ô/g;
 	$para =~ s/\\"i/ï/g;
 	$para =~ s/\\c\{S\}/Ş/g;
@@ -871,6 +872,11 @@ while(1)
 		my $theid = modify_id($1);
 		print "(ref $theid)\n";
 		print $out "<xref ref=\"$theid\" text=\"global\"/>";
+	} elsif ($para =~ s/^\\localref\{([^}]*)\}//) {
+		open_paragraph_if_not_open ();
+		my $theid = modify_id($1);
+		print "(ref local $theid)\n";
+		print $out "<xref ref=\"$theid\" text=\"local\"/>";
 	} elsif ($para =~ s/^\\chapterref\{([^}]*)\}// ||
 		$para =~ s/^\\chaptervref\{([^}]*)\}// ||
 		$para =~ s/^\\Chapterref\{([^}]*)\}// ||
@@ -1610,11 +1616,11 @@ while(1)
 	} elsif ($para =~ s/^\\begin\{itemize\}[ \n]*//) {
 		close_paragraph();
 		print "(begin itemize)\n";
-		print $out "<ul>\n";
+		print $out "<p><ul>\n";
 		$initem=0;
 	} elsif ($para =~ s/^\\end\{itemize\}[ \n]*//) {
 		close_item();
-		print $out "</ul>\n";
+		print $out "</ul></p>\n";
 
 	} elsif ($para =~ s/^\\begin\{enumerate\}\[(.*?),resume\][ \n]*//) {
 		close_paragraph();
@@ -1623,7 +1629,7 @@ while(1)
 			print "\n\n\nERROR: HUH? RESUME ONLY WORKS ON ONE LEVEL!\n\n\n";
 			$num_errors++;
 		}
-		print $out "<ol marker=\"$1\" start=\"$list_start\">\n";
+		print $out "<p><ol marker=\"$1\" start=\"$list_start\">\n";
 		$list_level++;
 		$initem=0;
 	} elsif ($para =~ s/^\\begin\{enumerate\}\[resume\][ \n]*//) {
@@ -1633,33 +1639,33 @@ while(1)
 			print "\n\n\nERROR: HUH? RESUME ONLY WORKS ON ONE LEVEL!\n\n\n";
 			$num_errors++;
 		}
-		print $out "<ol start=\"$list_start\">\n";
+		print $out "<p><ol start=\"$list_start\">\n";
 		$list_level++;
 		$initem=0;
 	} elsif ($para =~ s/^\\begin\{enumerate\}\[(.*?)\][ \n]*//) {
 		close_paragraph();
 		print "(begin enumerate label >$1<)\n";
-		print $out "<ol marker=\"$1\">\n";
+		print $out "<p><ol marker=\"$1\">\n";
 		$list_start=1;
 		$list_level++;
 		$initem=0;
 	} elsif ($para =~ s/^\\begin\{enumerate\}[ \n]*//) {
 		close_paragraph();
 		print "(begin enumerate)\n";
-		print $out "<ol>\n";
+		print $out "<p><ol>\n";
 		$list_start=1;
 		$list_level++;
 		$initem=0;
 	} elsif ($para =~ s/^\\end\{enumerate\}[ \n]*//) {
 		close_item();
-		print $out "</ol>\n";
+		print $out "</ol></p>\n";
 		$list_level--;
 		#if in a list, we were in an item
 		if ($list_level > 0) { $initem = 1; }
 
 	} elsif ($para =~ s/^\\item[\n ]*\\label\{([^}]*)\}[ \n]*//) {
-		print "(item label $1)\n";
 		my $theid = modify_id($1);
+		print "(item label >$theid<)\n";
 		$list_start++;
 		open_item_id($theid);
 		open_paragraph();
@@ -1677,7 +1683,7 @@ while(1)
 		 $para =~ s/^\\begin\{tasks\}\[label=\\arabic\*\)\][ \n]*//) {
 		close_paragraph();
 		print "(begin tasks enumerate label 1)<)\n";
-		print $out "<ol marker=\"1)\">\n";
+		print $out "<p><ol marker=\"1)\">\n";
 		$list_start=1;
 		$list_level++;
 		$initem=0;
@@ -1685,7 +1691,7 @@ while(1)
 		 $para =~ s/^\\begin\{tasks\}\[label=\\arabic\*\)\]\((.*?)\)[ \n]*//) {
 		close_paragraph();
 		print "(begin tasks enumerate label 1) cols=$1<)\n";
-		print $out "<ol marker=\"1)\" cols=\"$1\">\n";
+		print $out "<p><ol marker=\"1)\" cols=\"$1\">\n";
 		$list_start=1;
 		$list_level++;
 		$initem=0;
@@ -1699,7 +1705,7 @@ while(1)
 			print "\n\n\nERROR: HUH? RESUME ONLY WORKS ON ONE LEVEL!\n\n\n";
 			$num_errors++;
 		}
-		print $out "<ol marker=\"a)\" cols=\"$1\" start=\"$list_start\">\n";
+		print $out "<p><ol marker=\"a)\" cols=\"$1\" start=\"$list_start\">\n";
 		$list_level++;
 		$initem=0;
 	} elsif ($para =~ s/^\\begin\{tasks\}\[resume\][ \n]*//) {
@@ -1712,26 +1718,26 @@ while(1)
 			print "\n\n\nERROR: HUH? RESUME ONLY WORKS ON ONE LEVEL!\n\n\n";
 			$num_errors++;
 		}
-		print $out "<ol marker=\"a)\" start=\"$list_start\">\n";
+		print $out "<p><ol marker=\"a)\" start=\"$list_start\">\n";
 		$list_level++;
 		$initem=0;
 	} elsif ($para =~ s/^\\begin\{tasks\}\((.*?)\)[ \n]*//) {
 		close_paragraph();
 		print "(begin tasks enumerate cols=$1<)\n";
-		print $out "<ol marker=\"a)\" cols=\"$1\">\n";
+		print $out "<p><ol marker=\"a)\" cols=\"$1\">\n";
 		$list_start=1;
 		$list_level++;
 		$initem=0;
 	} elsif ($para =~ s/^\\begin\{tasks\}[ \n]*//) {
 		close_paragraph();
 		print "(begin tasks enumerate)\n";
-		print $out "<ol marker=\"a)\">\n";
+		print $out "<p><ol marker=\"a)\">\n";
 		$list_start=1;
 		$list_level++;
 		$initem=0;
 	} elsif ($para =~ s/^\\end\{tasks\}[ \n]*//) {
 		close_item();
-		print $out "</ol>\n";
+		print $out "</ol></p>\n";
 		$list_level--;
 		#if in a list, we were in an item
 		if ($list_level > 0) { $initem = 1; }

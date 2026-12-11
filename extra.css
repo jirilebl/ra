@@ -97,3 +97,33 @@ hr.rahr {
 .runestone-link {
 	display: none;
 }
+
+.custom-format-links {
+    margin-left: auto;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding-right: 1rem;
+}
+.custom-format-btn {
+    padding: 0.35rem 0.75rem;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background-color: transparent;
+    color: var(--primary-color, #2a5db0);
+    border: 1.5px solid var(--primary-color, #2a5db0);
+}
+/* hide the PDF/Paperback links on small screens and print */
+@media (max-width: 768px) {
+  .custom-format-links {
+    display: none;
+  }
+}
+@media print {
+  .custom-format-links {
+    display: none;
+  }
+}
